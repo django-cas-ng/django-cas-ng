@@ -14,6 +14,18 @@ jobs:
       max-parallel: 4
       matrix:
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        django-version: ["4.2", "5.1", "5.2", "6.0"]
+        exclude:
+          - django-version: "4.2"
+            python-version: "3.13"
+          - django-version: "4.2"
+            python-version: "3.14"
+          - django-version: "5.1"
+            python-version: "3.14"
+          - django-version: "6.0"
+            python-version: "3.10"
+          - django-version: "6.0"
+            python-version: "3.11"
 
     steps:
     - uses: actions/checkout@v7
@@ -26,7 +38,8 @@ jobs:
         python -m venv ve
         ./ve/bin/pip install --upgrade pip
         ./ve/bin/pip install -r requirements-dev.txt
+        ./ve/bin/pip install "Django~=${{ matrix.django-version }}.0"
 
-    - name: Run Tests on Python ${{ matrix.python-version }}
+    - name: Run Tests on Python ${{ matrix.python-version }} / Django ${{ matrix.django-version }}
       run: |
         ./ve/bin/pytest
