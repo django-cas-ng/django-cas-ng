@@ -222,3 +222,23 @@ def test_session_factory(settings):
 
     assert settings.CAS_SESSION_FACTORY.called
     assert client.session is session
+
+
+def test_cas_server_url_trailing_slash_added(settings):
+    settings.CAS_SERVER_URL = 'https://auth.example.com/cas/760'
+    client = get_cas_client()
+    assert client.server_url == 'https://auth.example.com/cas/760/'
+    assert '/cas/760/login' in client.get_login_url()
+
+
+def test_cas_server_url_trailing_slash_preserved(settings):
+    settings.CAS_SERVER_URL = 'https://auth.example.com/cas/760/'
+    client = get_cas_client()
+    assert client.server_url == 'https://auth.example.com/cas/760/'
+
+
+def test_relative_cas_server_url_gets_trailing_slash(settings):
+    settings.CAS_SERVER_URL = '/cas/760'
+    request = RequestFactory().get('/login/', HTTP_HOST='testserver')
+    client = get_cas_client(request=request)
+    assert client.server_url == 'http://testserver/cas/760/'
