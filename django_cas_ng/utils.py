@@ -85,6 +85,8 @@ def get_cas_client(
     if server_url and request and server_url.startswith('/'):
         scheme = request.META.get("X-Forwarded-Proto", request.scheme)
         server_url = scheme + "://" + request.META['HTTP_HOST'] + server_url
+    if server_url and '?' not in server_url and not server_url.endswith('/'):
+        server_url += '/'
     # assert server_url.startswith('http'), "settings.CAS_SERVER_URL invalid"
 
     if not django_settings.CAS_VERIFY_SSL_CERTIFICATE:
